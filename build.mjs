@@ -164,7 +164,7 @@ function sharedCss() {
   return `
 :root{--navy:#0f172a;--navy-dark:#070d1a;--accent:${cfg.accent};--accent-dark:${cfg.accentDark};--bg:${cfg.bg};--card:#FFFFFF;--ink:#0f172a;--muted:#64748b;--border:#e2e8f0;}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.58}
+body{margin:0;overflow-x:hidden;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.58}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .topbar{background:var(--navy);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
@@ -173,14 +173,36 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .brand-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block}
 .nav-links{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
 .nav-links a{color:#cbd5e1;font-weight:500}.nav-links a:hover{color:#fff}
-.ticker-bar{background:var(--navy-dark);color:#e2e8f0;border-bottom:1px solid rgba(255,255,255,.08);overflow:hidden;white-space:nowrap;font-size:12.5px;padding:8px 0}
-.ticker-track{display:inline-block;padding-left:100%;animation:ml-scroll 65s linear infinite}
-.ticker-bar:hover .ticker-track{animation-play-state:paused}
-.ticker-item{display:inline-block;margin-right:34px;color:#cbd5e1}
-.ticker-item strong{color:#fff}
-.ticker-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#10b981}
+.ticker-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#10b981;flex-shrink:0}
 .ticker-dot.warn{background:#f59e0b}.ticker-dot.danger{background:#ef4444}
-@keyframes ml-scroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.map-shell{border:1px solid #1e293b;border-radius:10px;overflow:hidden;background:#090e17;box-shadow:0 4px 18px rgba(9,14,23,.18)}
+#ml-map,#ml-map.leaflet-container,.leaflet-container{background:#090e17}
+#ml-map{height:400px;width:100%}
+.leaflet-control-zoom{border:1px solid #1e293b !important;box-shadow:0 2px 8px rgba(0,0,0,.45) !important;border-radius:8px;overflow:hidden}
+.leaflet-control-zoom a{background:#0d1520 !important;color:#e2e8f0 !important;border-bottom:1px solid #1e293b !important}
+.leaflet-control-zoom a:hover{background:#162235 !important;color:#fff !important}
+.leaflet-control-zoom a:last-child{border-bottom:none !important}
+.leaflet-control-attribution{background:rgba(13,21,32,.88) !important;color:#94a3b8 !important;border-top:1px solid #1e293b;border-left:1px solid #1e293b;font-size:11px;padding:2px 6px !important}
+.leaflet-control-attribution a{color:#cbd5e1 !important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0d1520 !important;color:#e2e8f0 !important;border:1px solid #1e293b;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.leaflet-popup-content a{color:#38bdf8;font-weight:600}
+.ml-osm-dark{filter:invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)}
+.ml-desk-ticker{display:flex;align-items:stretch;background:#070d16;border-top:1px solid #1e293b;overflow:hidden;position:relative;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;color:#cbd5e1}
+.ml-desk-badge{position:relative;z-index:2;display:flex;align-items:center;gap:7px;padding:10px 14px;background:#0f192b;color:#2dd4bf;border-right:1px solid #334155;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.ml-desk-dot{width:7px;height:7px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 8px rgba(45,212,191,.75);animation:ml-pulse 2.2s ease-in-out infinite}
+.ml-desk-viewport{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;padding:8px 0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent 100%)}
+.ml-desk-track{display:flex;width:max-content;will-change:transform;animation:ml-desk-scroll var(--ml-ticker-dur,100s) linear infinite}
+.ml-desk-group{display:flex;align-items:center;gap:22px;padding-left:16px;padding-right:10px;white-space:nowrap;flex-shrink:0}
+.ml-desk-ticker:hover .ml-desk-track,.ml-desk-ticker:focus-within .ml-desk-track{animation-play-state:paused}
+.ml-desk-item{appearance:none;background:transparent;border:none;padding:3px 7px;border-radius:4px;font:inherit;color:#cbd5e1;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s,color .15s}
+.ml-desk-item:hover,.ml-desk-item:focus-visible{background:rgba(45,212,191,.14);color:#fff;outline:1px solid rgba(45,212,191,.45)}
+.ml-desk-item strong{color:#f1f5f9}
+.ml-desk-sep{color:#334155}
+@keyframes ml-desk-scroll{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}
+@keyframes ml-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.ml-desk-track{animation:none !important}.ml-desk-viewport{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.ml-desk-dot{animation:none}}
+@media (max-width:640px){.wrap{padding:0 14px}#ml-map{height:300px}.card{padding:16px}.ml-desk-badge{padding:8px 10px;font-size:10px;letter-spacing:.05em}.ml-desk-ticker{font-size:11px}}
+tr.row-highlight td{background:#ecfeff !important;box-shadow:inset 0 2px 0 #0d9488,inset 0 -2px 0 #0d9488;transition:background .3s ease}
 .hero{background:linear-gradient(135deg,var(--navy) 0%,#1e293b 100%);color:#fff;padding:42px 0 36px}
 .hero h1{margin:0 0 12px;font-size:clamp(26px,3.6vw,38px);line-height:1.18;letter-spacing:-0.02em}
 .hero p{margin:0;max-width:860px;color:#cbd5e1;font-size:16px}
@@ -220,7 +242,6 @@ pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow-x:a
 .legal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 22px}
 .legal-item h3{font-size:12.5px;color:var(--navy);margin:0 0 4px;text-transform:uppercase;letter-spacing:.03em}
 .legal-item p{margin:0;color:#475569;font-size:12.5px;line-height:1.58}
-#ml-map{height:380px;width:100%;border-radius:10px;border:1px solid var(--border);background:#e2e8f0}
 .footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font-size:13px;background:#fff}
 .footer-flex{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .hp{position:absolute;left:-9999px;opacity:0}
@@ -547,17 +568,16 @@ function renderOutletHomePage(latest) {
     distribution: [{ "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${API_BASE}/api/v1/latest.json?site=${cfg.siteCode}` }],
   };
 
-  const tickerItems = rows.filter((r) => r.fetch_outcome === "verified").slice(0, 24).map((r) => {
+  const tickerButtons = rows.filter((r) => r.fetch_outcome === "verified").slice(0, 36).map((r) => {
     const h = String(r.norm_sha256 || r.sha256 || "").slice(0, 10);
-    return `<span class="ticker-item"><span class="ticker-dot"></span><strong>${escHtml(r.entity_name)}</strong> (${escHtml(r.commodity_group)}) &middot; ${escHtml(r.scope)} &middot; #${escHtml(h)} &middot; RFC3161</span>`;
+    return `<button type="button" class="ml-desk-item" data-key="${escHtml(r.canonical_key)}" title="Jump to ${escHtml(r.entity_name)} in ledger"><span class="ticker-dot" aria-hidden="true"></span><strong>${escHtml(r.entity_name)}</strong><span>(${escHtml(r.commodity_group || r.jurisdiction || "")})</span><span class="ml-desk-sep">&middot;</span><span>${escHtml(r.scope)}</span><span class="ml-desk-sep">&middot;</span><span>#${escHtml(h)}</span><span class="ml-desk-sep">&middot;</span><span>${r.tsa_verified ? "RFC3161" : "Queued"}</span></button>`;
   }).join("");
-  const tickerHtml = `<div class="ticker-bar" aria-label="Live verified disclosures ticker"><div class="ticker-track">${tickerItems}${tickerItems}</div></div>`;
 
   const rowsHtml = rows.map((r, idx) => {
     const extraCls = idx >= INITIAL_ROWS ? " class=\"extra-row\"" : "";
     const evUrl = `${API_BASE}/api/v1/evidence.json?site=${encodeURIComponent(cfg.siteCode)}&key=${encodeURIComponent(r.canonical_key)}`;
     const clauses = Array.isArray(r.clause_tags) ? r.clause_tags.slice(0, 4) : [];
-    return `<tr${extraCls} data-commodity="${escHtml(r.commodity_group || "")}" data-jurisdiction="${escHtml(r.jurisdiction || "")}" data-outcome="${escHtml(r.fetch_outcome || "")}">
+    return `<tr${extraCls} id="row-${escHtml(slugify(r.canonical_key))}" data-key="${escHtml(r.canonical_key)}" data-commodity="${escHtml(r.commodity_group || "")}" data-jurisdiction="${escHtml(r.jurisdiction || "")}" data-outcome="${escHtml(r.fetch_outcome || "")}">
       <td><a href="${escHtml(sourcePathFor(r))}" style="font-weight:600;">${escHtml(r.entity_name)}</a><div style="font-size:12px;color:var(--muted);">${escHtml(r.scope)} &middot; <span class="mono">${escHtml(r.canonical_key)}</span></div></td>
       <td>${escHtml(r.commodity_group || "—")}<div style="font-size:11.5px;color:var(--muted);">${escHtml(r.jurisdiction || "")}</div></td>
       <td>${clauses.map((c) => `<span class="tag">${escHtml(c)}</span>`).join("") || "—"}</td>
@@ -586,9 +606,20 @@ function renderOutletHomePage(latest) {
     <div class="card" id="map">
       <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <h2 style="margin:0;font-size:19px;">Global ${cfg.siteCode === "bmr" ? "Downstream Battery &amp; EV-OEM" : "Upstream Critical Minerals"} Footprint (${rows.length} Sources &middot; ${jurisdictions.length} Jurisdictions)</h2>
-        <div style="font-size:12.5px;color:var(--muted);"><span style="color:#10b981;">&#9679;</span> Verified HTTP 200 &nbsp; <span style="color:#f59e0b;">&#9679;</span> Transparent blocked_waf &nbsp; <span style="color:#ef4444;">&#9679;</span> HTTP / Network Error</div>
+        <div style="font-size:12.5px;color:#334155;font-weight:500;"><span style="color:#10b981;">&#9679;</span> Verified HTTP 200 &nbsp; <span style="color:#f59e0b;">&#9679;</span> Transparent blocked_waf &nbsp; <span style="color:#ef4444;">&#9679;</span> HTTP / Network Error</div>
       </div>
-      <div id="ml-map" role="region" aria-label="Interactive global traceability map"></div>
+      <div class="map-shell">
+        <div id="ml-map" role="region" aria-label="Interactive global traceability map"></div>
+        <div class="ml-desk-ticker" role="region" aria-label="Live Desk Attestations Ticker">
+          <span class="ml-desk-badge"><span class="ml-desk-dot" aria-hidden="true"></span><span>LIVE DESK</span></span>
+          <div class="ml-desk-viewport">
+            <div class="ml-desk-track" id="mlDeskTrack">
+              <div class="ml-desk-group">${tickerButtons}</div>
+              <div class="ml-desk-group" aria-hidden="true">${tickerButtons}</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="card" id="ledger">
@@ -661,17 +692,64 @@ python3 minerals_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?site
       q.addEventListener('input', apply); c.addEventListener('change', apply); if (j) j.addEventListener('change', apply); o.addEventListener('change', apply);
       apply();
 
+      var track = document.getElementById('mlDeskTrack');
+      var highlightTimer = null;
+      function updateTickerSpeed(){
+        if (!track) return;
+        var firstGroup = track.querySelector('.ml-desk-group');
+        var w = firstGroup ? firstGroup.getBoundingClientRect().width : 0;
+        var dur = Math.max(80, Math.min(140, Math.round((w || 3600) / 40)));
+        track.style.setProperty('--ml-ticker-dur', dur + 's');
+      }
+      updateTickerSpeed();
+      window.addEventListener('resize', updateTickerSpeed);
+      if (track) {
+        track.addEventListener('click', function(ev){
+          var item = ev.target.closest('.ml-desk-item');
+          if (!item) return;
+          var key = item.getAttribute('data-key');
+          var idx = trs.findIndex(function(tr){ return tr.dataset.key === key; });
+          if (idx < 0) return;
+          var targetRow = trs[idx];
+          if (q.value || c.value || (j && j.value) || o.value) {
+            q.value = ''; c.value = ''; if (j) j.value = ''; o.value = '';
+          }
+          if (idx >= INITIAL) expanded = true;
+          apply();
+          targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          trs.forEach(function(tr){ tr.classList.remove('row-highlight'); });
+          targetRow.classList.add('row-highlight');
+          if (highlightTimer) clearTimeout(highlightTimer);
+          highlightTimer = setTimeout(function(){ targetRow.classList.remove('row-highlight'); }, 4000);
+        });
+      }
+
       if (window.L && document.getElementById('ml-map')) {
         var map = L.map('ml-map', { scrollWheelZoom: false }).setView([25, 12], 2);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
-          maxZoom: 12
+        var primaryTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          subdomains: 'abcd',
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
         }).addTo(map);
+        var tileErrors = 0;
+        var fallbackApplied = false;
+        primaryTiles.on('tileerror', function(){
+          tileErrors++;
+          if (!fallbackApplied && tileErrors >= 2) {
+            fallbackApplied = true;
+            map.removeLayer(primaryTiles);
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              maxZoom: 19,
+              className: 'ml-osm-dark',
+              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+          }
+        });
         (window.__ML_POINTS__ || []).forEach(function(p){
-          var color = '#ef4444';
-          if (p.outcome === 'verified') color = '#10b981';
-          else if (p.outcome === 'blocked_waf') color = '#f59e0b';
-          L.circleMarker([p.lat, p.lng], { radius: 6, color: '#fff', weight: 1.5, fillColor: color, fillOpacity: 0.88 })
+          var fill = '#ef4444', stroke = '#fee2e2';
+          if (p.outcome === 'verified') { fill = '#10b981'; stroke = '#d1fae5'; }
+          else if (p.outcome === 'blocked_waf') { fill = '#f59e0b'; stroke = '#fef3c7'; }
+          L.circleMarker([p.lat, p.lng], { radius: 6, color: stroke, weight: 1.5, fillColor: fill, fillOpacity: 0.92 })
             .addTo(map)
             .bindPopup(
               '<strong>' + esc(p.name) + '</strong><br/>' +
@@ -685,7 +763,7 @@ python3 minerals_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?site
     })();
   </script>`;
 
-  return renderShell({ title: cfg.title, description: cfg.desc, canonicalPath: "/", jsonLd, extraHead, tickerHtml, bodyHtml });
+  return renderShell({ title: cfg.title, description: cfg.desc, canonicalPath: "/", jsonLd, extraHead, bodyHtml });
 }
 
 function buildLlmsTxt(latest, full = false) {
@@ -812,6 +890,17 @@ async function main() {
   fs.writeFileSync(path.join(DIST_DIR, "feed.xml"), buildRss(latest), "utf8");
   fs.writeFileSync(path.join(DIST_DIR, "sitemap.xml"), buildSitemap(sitemapUrls), "utf8");
   fs.writeFileSync(path.join(DIST_DIR, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${cfg.domain}/sitemap.xml\n`, "utf8");
+  fs.writeFileSync(
+    path.join(DIST_DIR, "_headers"),
+    [
+      "/*",
+      "  X-Content-Type-Options: nosniff",
+      "  Referrer-Policy: strict-origin-when-cross-origin",
+      "  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://mineralsledger.org https://strategicmaterials.report https://batterymaterials.report; connect-src 'self' https://mineralsledger.org https://strategicmaterials.report https://batterymaterials.report; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "",
+    ].join("\n"),
+    "utf8"
+  );
   console.log(`Built ${cfg.brand} (${SITE_MODE}): ${sitemapUrls.length} sitemap URLs -> ${DIST_DIR}`);
 }
 
