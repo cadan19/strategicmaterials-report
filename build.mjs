@@ -20,7 +20,7 @@ const SITE_CFG = {
       { label: "Strategic Materials (SMR)", href: "https://strategicmaterials.report/" },
       { label: "Battery Materials (BMR)", href: "https://batterymaterials.report/" },
       { label: "Audit Brief", href: "#audit-brief" },
-      { label: "Feedback", href: "#feedback" },
+      { label: "Inquiries & NDA", href: "#inquiry" },
       { label: "Verify Offline", href: "https://github.com/cadan19/minerals-verify" },
     ],
   },
@@ -38,6 +38,7 @@ const SITE_CFG = {
       { label: "Map & Upstream Ledger", href: "#map" },
       { label: "Minerals Hub", href: "https://mineralsledger.org/" },
       { label: "Battery Materials", href: "https://batterymaterials.report/" },
+      { label: "Inquiries & NDA", href: "#inquiry" },
       { label: "RSS Feed", href: "/feed.xml" },
       { label: "Verify Offline", href: "https://github.com/cadan19/minerals-verify" },
     ],
@@ -56,6 +57,7 @@ const SITE_CFG = {
       { label: "Map & Downstream Ledger", href: "#map" },
       { label: "Minerals Hub", href: "https://mineralsledger.org/" },
       { label: "Strategic Materials", href: "https://strategicmaterials.report/" },
+      { label: "Inquiries & NDA", href: "#inquiry" },
       { label: "RSS Feed", href: "/feed.xml" },
       { label: "Verify Offline", href: "https://github.com/cadan19/minerals-verify" },
     ],
@@ -110,6 +112,28 @@ function outcomeTone(o) {
   if (o === "verified") return "ok";
   if (o === "blocked_waf") return "warn";
   return "danger";
+}
+
+function isCrossDomainHref(href) {
+  if (!/^https?:\/\//i.test(String(href || ""))) return false;
+  try {
+    return new URL(href).origin !== new URL(cfg.domain).origin;
+  } catch {
+    return false;
+  }
+}
+
+function extAttrs(href) {
+  return isCrossDomainHref(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+}
+
+function extIcon(href) {
+  return isCrossDomainHref(href) ? '<span class="ext-icon" aria-hidden="true">&#8599;</span>' : "";
+}
+
+function renderAnchor(href, labelHtml, extra = "") {
+  const clsAttr = extra ? ` ${extra}` : "";
+  return `<a href="${escHtml(href)}"${extAttrs(href)}${clsAttr}>${labelHtml}${extIcon(href)}</a>`;
 }
 
 const JURISDICTION_CENTROIDS = {
@@ -235,7 +259,12 @@ tr.extra-row{display:none}
 .faq-item h3{margin:0 0 6px;font-size:15.5px;color:var(--navy)}
 .faq-item p{margin:0;color:#334155;font-size:14px}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
-.form-grid input,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:14px}
+.form-grid input,textarea,.inquiry-select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.field-label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#334155;margin:0 0 6px}
+.business-notice{background:#f0fdfa;border:1px solid #99f6e4;border-left:4px solid #0f766e;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#115e59;margin-bottom:12px;line-height:1.5}
+.desk-callout{display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:13px;color:#334155;margin-bottom:14px;flex-wrap:wrap}
+.desk-callout a{font-weight:700}
+.ext-icon{display:inline-block;margin-left:3px;font-size:.88em;opacity:.82}
 pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.5}
 .legal-box{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:20px 22px;font-size:12.5px;color:#475569;line-height:1.62}
 .legal-box h2{font-size:14.5px;color:var(--navy);margin:0 0 12px}
@@ -246,6 +275,147 @@ pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow-x:a
 .footer-flex{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .hp{position:absolute;left:-9999px;opacity:0}
 `;
+}
+
+function inquirySectionHtml() {
+  const siteLabel = SITE_MODE === "bmr" ? "Battery Materials Report (BMR)" : (SITE_MODE === "smr" ? "Strategic Materials Report (SMR)" : "Minerals Ledger Hub");
+  return `
+    <section class="card" id="inquiry" aria-label="Client, auditor, M&amp;A and public source inquiry form">
+      <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;">Client, Auditor &amp; M&amp;A Desk &middot; ${escHtml(siteLabel)}</div>
+      <h2 style="margin:0 0 8px;font-size:20px;">Inquiries, Data Room Access &amp; Source Suggestions</h2>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:14px;">Select an inquiry type below so institutional, NDA Data Room, and Notified Body requests are routed cleanly apart from anonymous public source suggestions.</p>
+      <div class="desk-callout">
+        <span>Direct client, auditor &amp; M&amp;A desk:</span>
+        <a href="mailto:desk@mineralsledger.org">desk@mineralsledger.org</a>
+      </div>
+      <form id="mlFeedback">
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off"/>
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="inquiryType">Inquiry Type / Subject</label>
+          <select id="inquiryType" name="inquiry_type" class="inquiry-select" required>
+            <option value="institutional_data_access">1. Institutional / Enterprise Data Access (API &amp; Time-Series)</option>
+            <option value="ma_data_room_nda">2. M&amp;A Data Room &amp; NDA Vault Inspection (minerals-vault)</option>
+            <option value="auditor_verification">3. Auditor / Notified Body Verification Inquiry</option>
+            <option value="suggest_source_url">4. Suggest Public Source URL (SMR / BMR)</option>
+            <option value="technical_correction">5. Report Broken Link / Technical Correction</option>
+          </select>
+        </div>
+
+        <div id="businessFields">
+          <div class="business-notice">
+            <strong>Zero-Tracking Privacy Notice:</strong> Business email and organization are used <em>solely</em> to process your NDA, verification, or Data Room access request, in full compliance with our zero-tracking GDPR / AVG policy.
+          </div>
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="bizEmail">Business Email Address *</label>
+              <input id="bizEmail" type="email" name="email" placeholder="name@organization.com" required/>
+            </div>
+            <div>
+              <label class="field-label" for="bizOrg">Organization *</label>
+              <input id="bizOrg" type="text" name="organization" placeholder="Company, law firm, or Notified Body" required/>
+            </div>
+            <div>
+              <label class="field-label" for="bizName">Name (optional)</label>
+              <input id="bizName" type="text" name="name" placeholder="Full name or role"/>
+            </div>
+          </div>
+        </div>
+
+        <div id="publicFields" style="display:none;">
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="pubUrl">Source / Reference URL (optional)</label>
+              <input id="pubUrl" type="url" name="ref_url" placeholder="https://..."/>
+            </div>
+            <div>
+              <label class="field-label" for="pubEmail">Reply Email (optional &mdash; stays anonymous if blank)</label>
+              <input id="pubEmail" type="email" name="optional_email" placeholder="Optional reply email"/>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:4px;">
+          <label class="field-label" for="inqMsg">Details / Message *</label>
+          <textarea id="inqMsg" name="message" rows="4" required placeholder="Describe your data access scope, NDA/Data Room inquiry, audit reference, or public source URL..."></textarea>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <button type="submit" class="btn">Submit Securely</button>
+          <span id="fbStatus" style="font-size:13.5px;color:var(--muted);" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>`;
+}
+
+function inquiryScriptHtml() {
+  return `
+  <script>
+    (function(){
+      var form = document.getElementById('mlFeedback');
+      var sel = document.getElementById('inquiryType');
+      var bizBox = document.getElementById('businessFields');
+      var pubBox = document.getElementById('publicFields');
+      var bizEmail = document.getElementById('bizEmail');
+      var bizOrg = document.getElementById('bizOrg');
+      var st = document.getElementById('fbStatus');
+      if (!form || !sel) return;
+      var BIZ_TYPES = { institutional_data_access: true, ma_data_room_nda: true, auditor_verification: true };
+      function syncFields(){
+        var isBiz = Boolean(BIZ_TYPES[sel.value]);
+        if (bizBox) bizBox.style.display = isBiz ? '' : 'none';
+        if (pubBox) pubBox.style.display = isBiz ? 'none' : '';
+        if (bizEmail) bizEmail.required = isBiz;
+        if (bizOrg) bizOrg.required = isBiz;
+      }
+      sel.addEventListener('change', syncFields);
+      syncFields();
+
+      form.addEventListener('submit', async function(e){
+        e.preventDefault();
+        if (st) { st.style.color = '#64748b'; st.textContent = 'Sending securely...'; }
+        var fd = new FormData(form);
+        var typeVal = String(fd.get('inquiry_type') || 'institutional_data_access');
+        var typeLabel = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : typeVal;
+        var isBiz = Boolean(BIZ_TYPES[typeVal]);
+        var emailVal = String(isBiz ? (fd.get('email') || '') : (fd.get('optional_email') || '')).trim();
+        var orgVal = String(isBiz ? (fd.get('organization') || '') : '').trim();
+        var nameVal = String(isBiz ? (fd.get('name') || '') : '').trim();
+        var refUrl = String(!isBiz ? (fd.get('ref_url') || '') : '').trim();
+        var rawMsg = String(fd.get('message') || '').trim();
+        var lines = [
+          'Site: ' + window.location.hostname,
+          'Inquiry Type: ' + typeLabel
+        ];
+        if (orgVal) lines.push('Organization: ' + orgVal);
+        if (nameVal) lines.push('Name: ' + nameVal);
+        if (emailVal) lines.push('Email: ' + emailVal);
+        if (refUrl) lines.push('Reference URL: ' + refUrl);
+        lines.push('', rawMsg);
+
+        var payload = {
+          category: typeVal,
+          url: refUrl || window.location.href,
+          email: emailVal,
+          organization: orgVal,
+          name: nameVal,
+          message: lines.join('\\n'),
+          website: String(fd.get('website') || '')
+        };
+        try {
+          var res = await fetch('/api/v1/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          var j = await res.json().catch(function(){ return {}; });
+          if (res.ok && j.ok !== false) {
+            if (st) { st.style.color = '#166534'; st.textContent = 'Thank you — received securely by desk@mineralsledger.org.'; }
+            form.reset();
+            syncFields();
+          } else {
+            if (st) { st.style.color = '#991B1B'; st.textContent = j.error || 'Could not submit. Please email desk@mineralsledger.org.'; }
+          }
+        } catch (err) {
+          if (st) { st.style.color = '#991B1B'; st.textContent = 'Network error. Please email desk@mineralsledger.org.'; }
+        }
+      });
+    })();
+  </script>`;
 }
 
 function legalDisclaimerHtml() {
@@ -267,7 +437,7 @@ function legalDisclaimerHtml() {
         </div>
         <div class="legal-item">
           <h3>4. Zero-Tracking Privacy &amp; GDPR / AVG Compliance</h3>
-          <p>This website sets <strong>zero cookies</strong>, loads <strong>zero third-party analytics or advertising trackers</strong>, performs <strong>zero visitor IP storage</strong>, and executes zero cross-site profiling (basemap tiles on outlet maps are loaded purely for static geographic display without user tracking). Optional feedback submissions are processed strictly to handle the inquiry. Editorial, GDPR / AVG &amp; licensing contact: <a href="mailto:info@mineralsledger.org">info@mineralsledger.org</a>.</p>
+          <p>Interactive maps on outlet pages load static <strong>Esri World Dark Gray</strong> basemap tiles (<code>server.arcgisonline.com</code>) with an automatic <strong>OpenStreetMap</strong> (<code>tile.openstreetmap.org</code>) fallback purely for static geographic display &mdash; with <strong>zero cookies</strong>, <strong>zero third-party analytics or advertising trackers</strong>, <strong>zero visitor IP storage</strong>, and zero cross-site profiling. Optional inquiry or NDA submissions are processed strictly to handle the request. Commercial, auditor, M&amp;A &amp; GDPR / AVG contact: <a href="mailto:desk@mineralsledger.org">desk@mineralsledger.org</a>.</p>
         </div>
       </div>
     </section>`;
@@ -275,7 +445,12 @@ function legalDisclaimerHtml() {
 
 function renderShell({ title, description, canonicalPath, jsonLd, extraHead = "", tickerHtml = "", bodyHtml }) {
   const canonicalUrl = `${cfg.domain}${canonicalPath}`;
-  const navHtml = cfg.nav.map((n) => `<a href="${escHtml(n.href)}">${escHtml(n.label)}</a>`).join("");
+  const navHtml = cfg.nav.map((n) => renderAnchor(n.href, escHtml(n.label))).join("");
+  const suiteLinks = [
+    renderAnchor(SITE_MODE === "hub" ? "/" : "https://mineralsledger.org/", "mineralsledger.org"),
+    renderAnchor(SITE_MODE === "smr" ? "/" : "https://strategicmaterials.report/", "strategicmaterials.report"),
+    renderAnchor(SITE_MODE === "bmr" ? "/" : "https://batterymaterials.report/", "batterymaterials.report"),
+  ].join(" &middot; ");
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -304,13 +479,13 @@ function renderShell({ title, description, canonicalPath, jsonLd, extraHead = ""
   ${bodyHtml}
   <footer class="footer">
     <div class="wrap footer-flex">
-      <div>&copy; 2026 Minerals Ledger Suite (mineralsledger.org &middot; strategicmaterials.report &middot; batterymaterials.report) &middot; Append-Only SHA-256 + RFC 3161.</div>
+      <div>&copy; 2026 Minerals Ledger Suite (${suiteLinks}) &middot; Contact: <a href="mailto:desk@mineralsledger.org">desk@mineralsledger.org</a>.</div>
       <div>
         <a href="/llms.txt">llms.txt</a> &middot;
         <a href="/openapi.json">OpenAPI</a> &middot;
         <a href="/feed.xml">RSS</a> &middot;
         <a href="/sitemap.xml">Sitemap</a> &middot;
-        <a href="https://github.com/cadan19/minerals-verify">Verify Offline</a>
+        ${renderAnchor("https://github.com/cadan19/minerals-verify", "Verify Offline")}
       </div>
     </div>
   </footer>
@@ -386,7 +561,7 @@ function renderSourcePage(r) {
     </div>
     <div class="card">
       <h2 style="margin-top:0;font-size:18px;">Offline Verification &amp; Embeddable Badge</h2>
-      <p style="color:var(--muted);font-size:14px;margin-top:0;">Public Evidence Packs return <code>latest_attestation_only</code>. Verify offline via MIT-licensed <a href="https://github.com/cadan19/minerals-verify">cadan19/minerals-verify</a>:</p>
+      <p style="color:var(--muted);font-size:14px;margin-top:0;">Public Evidence Packs return <code>latest_attestation_only</code>. Verify offline via MIT-licensed ${renderAnchor("https://github.com/cadan19/minerals-verify", "cadan19/minerals-verify")}:</p>
       <pre>${escHtml(`python3 minerals_verify.py --url "${evUrl}"`)}</pre>
       <pre>${escHtml(`[![${cfg.brand} Verified](${badgeUrl})](${cfg.domain}${pagePath})`)}</pre>
     </div>
@@ -410,7 +585,7 @@ function renderHubHomePage(latest) {
     name: cfg.title,
     description: cfg.desc,
     url: `${cfg.domain}/`,
-    publisher: { "@type": "Organization", name: "Minerals Ledger Suite", url: "https://mineralsledger.org", email: "info@mineralsledger.org" },
+    publisher: { "@type": "Organization", name: "Minerals Ledger Suite", url: "https://mineralsledger.org", email: "desk@mineralsledger.org" },
   };
 
   const bodyHtml = `
@@ -436,7 +611,7 @@ function renderHubHomePage(latest) {
           <p style="color:#334155;font-size:14.5px;margin:0 0 14px;">Monitors responsible sourcing disclosures, smelter audits, and regulatory registers across lithium, cobalt, nickel, graphite, and rare earth producers plus RMI RMAP, EU CRMA (2024/1252), OECD DDG, USGS, and IEA.</p>
           <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px;"><strong>${smrRows.length} active upstream sources</strong> &middot; Live ticker, 5-stage HTML canonicalization &amp; RFC 3161 dossiers</p>
         </div>
-        <div><a class="btn" style="background:#b45309;" href="https://strategicmaterials.report/">Open strategicmaterials.report &rarr;</a></div>
+        <div>${renderAnchor("https://strategicmaterials.report/", "Open strategicmaterials.report &rarr;", 'class="btn" style="background:#b45309;"')}</div>
       </div>
       <div class="card outlet-card bmr">
         <div>
@@ -445,7 +620,7 @@ function renderHubHomePage(latest) {
           <p style="color:#334155;font-size:14.5px;margin:0 0 14px;">Monitors battery cell makers, recycling disclosures, and EV-OEM supply-chain statements mapped to EU Battery Regulation (EU) 2023/1542, Digital Battery Passport, and US IRA/FEOC due diligence rules.</p>
           <p style="font-size:13.5px;color:var(--muted);margin:0 0 18px;"><strong>${bmrRows.length} active downstream sources</strong> &middot; Live ticker, clause-tag shifts &amp; RFC 3161 dossiers</p>
         </div>
-        <div><a class="btn" style="background:#1d4ed8;" href="https://batterymaterials.report/">Open batterymaterials.report &rarr;</a></div>
+        <div>${renderAnchor("https://batterymaterials.report/", "Open batterymaterials.report &rarr;", 'class="btn" style="background:#1d4ed8;"')}</div>
       </div>
     </div>
 
@@ -462,7 +637,7 @@ function renderHubHomePage(latest) {
       </div>
       <div class="faq-item">
         <h3>3. How can DPOs and auditors verify proofs independently?</h3>
-        <p>Every row is anchored daily at <code>07:05 UTC</code> into a public RFC-6962 SHA-256 Merkle log at <a href="https://github.com/cadan19/minerals-verify">cadan19/minerals-verify</a>. Verify any latest-only Evidence Pack offline with <code>python3 minerals_verify.py --url ...</code>.</p>
+        <p>Every row is anchored daily at <code>07:05 UTC</code> into a public RFC-6962 SHA-256 Merkle log at ${renderAnchor("https://github.com/cadan19/minerals-verify", "cadan19/minerals-verify")}. Verify any latest-only Evidence Pack offline with <code>python3 minerals_verify.py --url ...</code>.</p>
       </div>
     </div>
 
@@ -485,47 +660,11 @@ python3 minerals_verify.py \\
       </div>
     </div>
 
-    <div class="card" id="feedback">
-      <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;">Source Suggestions &amp; Inquiries</div>
-      <h2 style="margin:0 0 8px;font-size:20px;">Anonymous Feedback Form</h2>
-      <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">Suggest additional upstream/downstream traceability URLs, flag broken links, or inquire about institutional/M&amp;A data-room access. Zero cookies, email optional.</p>
-      <form id="mlFeedback">
-        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off"/>
-        <div class="form-grid">
-          <input type="text" name="name" placeholder="Name (optional)"/>
-          <input type="text" name="organization" placeholder="Organization (optional)"/>
-          <input type="email" name="email" placeholder="Reply email (optional)"/>
-        </div>
-        <textarea name="message" rows="4" required placeholder="Source URL, correction, or institutional inquiry..."></textarea>
-        <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-          <button type="submit" class="btn">Submit Securely</button>
-          <span id="fbStatus" style="font-size:13.5px;color:var(--muted);"></span>
-        </div>
-      </form>
-    </div>
+    ${inquirySectionHtml()}
 
     ${legalDisclaimerHtml()}
   </main>
-  <script>
-    (function(){
-      var form = document.getElementById('mlFeedback'), st = document.getElementById('fbStatus');
-      if (!form) return;
-      form.addEventListener('submit', async function(e){
-        e.preventDefault();
-        st.textContent = 'Sending...';
-        var fd = new FormData(form);
-        var payload = { name: fd.get('name'), organization: fd.get('organization'), email: fd.get('email'), message: fd.get('message'), website: fd.get('website') };
-        try {
-          var res = await fetch('/api/v1/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-          var j = await res.json().catch(function(){ return {}; });
-          if (res.ok && j.ok !== false) { st.style.color = '#166534'; st.textContent = 'Thank you — received securely.'; form.reset(); }
-          else { st.style.color = '#991B1B'; st.textContent = j.error || 'Could not submit. Please email info@mineralsledger.org.'; }
-        } catch (err) {
-          st.style.color = '#991B1B'; st.textContent = 'Network error. Please email info@mineralsledger.org.';
-        }
-      });
-    })();
-  </script>`;
+  ${inquiryScriptHtml()}`;
 
   return renderShell({ title: cfg.title, description: cfg.desc, canonicalPath: "/", jsonLd, bodyHtml });
 }
@@ -654,13 +793,16 @@ function renderOutletHomePage(latest) {
 
     <div class="card">
       <h2 style="margin-top:0;font-size:18px;">Offline Verification &amp; M&amp;A Data Scope</h2>
-      <p style="color:var(--muted);font-size:14px;margin-top:0;">Public <code>/api/v1/evidence.json</code> serves <code>latest_attestation_only</code>. Full multi-year histories &amp; raw <code>minerals-vault</code> archives require institutional/M&amp;A licensing. Daily RFC-6962 Merkle root anchored at <code>07:05 UTC</code> in <a href="https://github.com/cadan19/minerals-verify">cadan19/minerals-verify</a>.</p>
+      <p style="color:var(--muted);font-size:14px;margin-top:0;">Public <code>/api/v1/evidence.json</code> serves <code>latest_attestation_only</code>. Full multi-year histories &amp; raw <code>minerals-vault</code> archives require institutional/M&amp;A licensing. Daily RFC-6962 Merkle root anchored at <code>07:05 UTC</code> in ${renderAnchor("https://github.com/cadan19/minerals-verify", "cadan19/minerals-verify")}.</p>
       <pre>curl -s "${escHtml(API_BASE)}/api/v1/latest.json?site=${escHtml(cfg.siteCode)}"
 python3 minerals_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?site=${escHtml(cfg.siteCode)}&amp;key=${escHtml(rows[0]?.canonical_key || "rmi_rmap_facilities")}"</pre>
     </div>
 
+    ${inquirySectionHtml()}
+
     ${legalDisclaimerHtml()}
   </main>
+  ${inquiryScriptHtml()}
   <script>
     window.__ML_POINTS__ = ${JSON.stringify(mapPoints).replaceAll("</", "<\\/")};
     (function(){
@@ -728,7 +870,7 @@ python3 minerals_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?site
         var map = L.map('ml-map', { scrollWheelZoom: false }).setView([25, 12], 2);
         var primaryTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
           maxZoom: 16,
-          attribution: '&copy; <a href="https://www.esri.com/">Esri</a> &middot; &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          attribution: '&copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a> &middot; &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
         }).addTo(map);
         var refLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
           maxZoom: 16,
@@ -746,7 +888,7 @@ python3 minerals_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?site
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
               maxZoom: 19,
               className: 'ml-osm-dark',
-              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
             }).addTo(map);
           }
         });
