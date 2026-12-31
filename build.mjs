@@ -35,7 +35,7 @@ const SITE_CFG = {
     accentDark: "#92400e",
     bg: "#f4f6f9",
     nav: [
-      { label: "Upstream Ledger", href: "#ledger" },
+      { label: "Map & Upstream Ledger", href: "#map" },
       { label: "Minerals Hub", href: "https://mineralsledger.org/" },
       { label: "Battery Materials", href: "https://batterymaterials.report/" },
       { label: "RSS Feed", href: "/feed.xml" },
@@ -53,7 +53,7 @@ const SITE_CFG = {
     accentDark: "#1e40af",
     bg: "#f4f6f9",
     nav: [
-      { label: "Downstream Ledger", href: "#ledger" },
+      { label: "Map & Downstream Ledger", href: "#map" },
       { label: "Minerals Hub", href: "https://mineralsledger.org/" },
       { label: "Strategic Materials", href: "https://strategicmaterials.report/" },
       { label: "RSS Feed", href: "/feed.xml" },
@@ -112,6 +112,54 @@ function outcomeTone(o) {
   return "danger";
 }
 
+const JURISDICTION_CENTROIDS = {
+  US: [39.5, -98.3],
+  CA: [56.1, -106.3],
+  CN: [35.8, 104.1],
+  DE: [51.2, 10.4],
+  JP: [36.2, 138.3],
+  GB: [54.0, -2.0],
+  UK: [54.0, -2.0],
+  KR: [36.5, 127.8],
+  SE: [62.0, 15.0],
+  EU: [50.85, 4.35],
+  IN: [21.1, 78.9],
+  FR: [46.6, 2.2],
+  NO: [60.5, 8.5],
+  NL: [52.1, 5.3],
+  CH: [46.8, 8.2],
+  ES: [40.4, -3.7],
+  BE: [50.5, 4.5],
+  HK: [22.3, 114.2],
+  SK: [48.7, 19.7],
+  FI: [61.9, 25.7],
+  DK: [56.2, 9.5],
+  SG: [1.35, 103.8],
+  MY: [4.2, 101.9],
+  AU: [-25.3, 133.8],
+  ZA: [-29.0, 24.0],
+  BR: [-14.2, -51.9],
+  CL: [-24.5, -69.5],
+  CD: [-4.0, 21.8],
+  RU: [61.5, 105.3],
+  ID: [-2.5, 118.0],
+  AR: [-34.6, -64.0],
+  RS: [44.0, 21.0],
+  ZW: [-19.0, 29.2],
+  GLOBAL: [24.0, 12.0],
+};
+
+function coordsForSource(row, idx) {
+  const code = String(row.jurisdiction || "Global").trim().toUpperCase();
+  const base = JURISDICTION_CENTROIDS[code] || JURISDICTION_CENTROIDS.GLOBAL;
+  const angle = (idx * 2.399963) % (Math.PI * 2);
+  const rad = 0.35 + ((idx % 8) * 0.28);
+  return [
+    Number((base[0] + Math.sin(angle) * rad).toFixed(3)),
+    Number((base[1] + Math.cos(angle) * rad).toFixed(3)),
+  ];
+}
+
 function sharedCss() {
   return `
 :root{--navy:#0f172a;--navy-dark:#070d1a;--accent:${cfg.accent};--accent-dark:${cfg.accentDark};--bg:${cfg.bg};--card:#FFFFFF;--ink:#0f172a;--muted:#64748b;--border:#e2e8f0;}
@@ -167,8 +215,12 @@ tr.extra-row{display:none}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
 .form-grid input,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:14px}
 pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.5}
-.legal-box{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:18px 20px;font-size:12.5px;color:#475569;line-height:1.6}
-.legal-box h2{font-size:14px;color:var(--navy);margin:0 0 8px}
+.legal-box{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:20px 22px;font-size:12.5px;color:#475569;line-height:1.62}
+.legal-box h2{font-size:14.5px;color:var(--navy);margin:0 0 12px}
+.legal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 22px}
+.legal-item h3{font-size:12.5px;color:var(--navy);margin:0 0 4px;text-transform:uppercase;letter-spacing:.03em}
+.legal-item p{margin:0;color:#475569;font-size:12.5px;line-height:1.58}
+#ml-map{height:380px;width:100%;border-radius:10px;border:1px solid var(--border);background:#e2e8f0}
 .footer{border-top:1px solid var(--border);padding:26px 0;color:var(--muted);font-size:13px;background:#fff}
 .footer-flex{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .hp{position:absolute;left:-9999px;opacity:0}
@@ -177,15 +229,30 @@ pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow-x:a
 
 function legalDisclaimerHtml() {
   return `
-    <div class="legal-box" id="legal">
-      <h2>Legal Notice, Digest-Only Boundaries &amp; GDPR Zero-Tracking Declaration</h2>
-      <p style="margin:0 0 8px;"><strong>Informational &amp; Non-Advisory Scope:</strong> Minerals Ledger Suite (<code>mineralsledger.org</code>, <code>strategicmaterials.report</code>, <code>batterymaterials.report</code>) publishes factual SHA-256 digests, HTTP availability states, structural topic tags, and RFC 3161 timestamps for public corporate and regulatory disclosures. No copyrighted source text is republished. Content does <em>not</em> constitute legal, regulatory, compliance, or investment advice.</p>
-      <p style="margin:0 0 8px;"><strong>M&amp;A Data Scope &amp; Private Vault:</strong> Public <code>/api/v1/evidence.json</code> endpoints return the <em>most recent attestation + RFC 3161 DER proof</em> only (<code>public_scope: latest_attestation_only</code>). Full multi-year append-only hash-chain histories and raw NDA-only <code>minerals-vault</code> archives remain strictly confidential for institutional/M&amp;A licensing.</p>
-      <p style="margin:0;"><strong>GDPR Zero-Tracking:</strong> This website sets <strong>no cookies</strong>, loads <strong>no third-party analytics or ad trackers</strong>, and collects zero personal data unless voluntarily submitted through the anonymous feedback form (editorial &amp; licensing: <a href="mailto:ops@mineralsledger.org">ops@mineralsledger.org</a>).</p>
-    </div>`;
+    <section class="legal-box" id="legal" aria-label="Legal notice, copyright boundaries, regulatory scope, and privacy declaration">
+      <h2>Legal Notice, Copyright Boundaries, Regulatory Scope &amp; GDPR / AVG Zero-Tracking Declaration</h2>
+      <div class="legal-grid">
+        <div class="legal-item">
+          <h3>1. Digest-Only &amp; Copyright Boundary</h3>
+          <p>Minerals Ledger Suite (<code>mineralsledger.org</code>, <code>strategicmaterials.report</code>, <code>batterymaterials.report</code>) publishes exclusively factual cryptographic metadata: normalized and raw SHA-256 digests (<code>norm_sha256</code> / <code>raw_sha256</code>), HTTP availability status codes (<code>verified</code>, <code>blocked_waf</code>, <code>http_error</code>), non-copyrighted structural signals (<code>outbound_domains</code>, <code>heading_hashes</code>, <code>clause_tags</code>), and external RFC 3161 trusted timestamps. No copyrighted corporate policy text, sustainability reports, or third-party prose are republished.</p>
+        </div>
+        <div class="legal-item">
+          <h3>2. NDA-Only Private Vault (<code>minerals-vault</code>) &amp; M&amp;A Data Scope</h3>
+          <p>Public <code>/api/v1/evidence.json</code> endpoints return strictly the <em>most recent attestation + RFC 3161 DER proof</em> (<code>public_scope: latest_attestation_only</code>). Multi-year append-only hash-chain histories and raw source archives stored inside the private <code>minerals-vault</code> bucket (protected by PostgreSQL <code>RESTRICTIVE</code> Row-Level Security blocking all public and anonymous access) remain strictly confidential and reserved for institutional and M&amp;A licensing under NDA.</p>
+        </div>
+        <div class="legal-item">
+          <h3>3. No Legal Advice or Statutory Certification</h3>
+          <p>All content is provided for informational and observatory purposes only and does <em>not</em> constitute legal, compliance, ESG, or investment advice. Digests and clause tags do <em>not</em> replace statutory conformity assessments, Notified Body verifications, or accredited third-party audits under the <strong>EU Battery Regulation (EU) 2023/1542</strong>, the <strong>EU Critical Raw Materials Act (EU) 2024/1252 (CRMA)</strong>, <strong>RMI RMAP</strong> smelter/refiner assurance, <strong>IRMA</strong> mine-site audits, <strong>OECD Due Diligence Guidance</strong>, or <strong>US IRA / FEOC</strong> compliance certifications.</p>
+        </div>
+        <div class="legal-item">
+          <h3>4. Zero-Tracking Privacy &amp; GDPR / AVG Compliance</h3>
+          <p>This website sets <strong>zero cookies</strong>, loads <strong>zero third-party analytics or advertising trackers</strong>, performs <strong>zero visitor IP storage</strong>, and executes zero cross-site profiling (basemap tiles on outlet maps are loaded purely for static geographic display without user tracking). Optional feedback submissions are processed strictly to handle the inquiry. Editorial, GDPR / AVG &amp; licensing contact: <a href="mailto:info@mineralsledger.org">info@mineralsledger.org</a>.</p>
+        </div>
+      </div>
+    </section>`;
 }
 
-function renderShell({ title, description, canonicalPath, jsonLd, tickerHtml = "", bodyHtml }) {
+function renderShell({ title, description, canonicalPath, jsonLd, extraHead = "", tickerHtml = "", bodyHtml }) {
   const canonicalUrl = `${cfg.domain}${canonicalPath}`;
   const navHtml = cfg.nav.map((n) => `<a href="${escHtml(n.href)}">${escHtml(n.label)}</a>`).join("");
   return `<!DOCTYPE html>
@@ -201,6 +268,7 @@ function renderShell({ title, description, canonicalPath, jsonLd, tickerHtml = "
   <meta property="og:description" content="${escHtml(description)}"/>
   <meta property="og:url" content="${escHtml(canonicalUrl)}"/>
   <link rel="alternate" type="application/rss+xml" title="${escHtml(cfg.brand)} Traceability RSS" href="${escHtml(cfg.domain)}/feed.xml"/>
+  ${extraHead}
   <style>${sharedCss()}</style>
   ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ""}
 </head>
@@ -321,7 +389,7 @@ function renderHubHomePage(latest) {
     name: cfg.title,
     description: cfg.desc,
     url: `${cfg.domain}/`,
-    publisher: { "@type": "Organization", name: "Minerals Ledger Suite", url: "https://mineralsledger.org", email: "ops@mineralsledger.org" },
+    publisher: { "@type": "Organization", name: "Minerals Ledger Suite", url: "https://mineralsledger.org", email: "info@mineralsledger.org" },
   };
 
   const bodyHtml = `
@@ -430,9 +498,9 @@ python3 minerals_verify.py \\
           var res = await fetch('/api/v1/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
           var j = await res.json().catch(function(){ return {}; });
           if (res.ok && j.ok !== false) { st.style.color = '#166534'; st.textContent = 'Thank you — received securely.'; form.reset(); }
-          else { st.style.color = '#991B1B'; st.textContent = j.error || 'Could not submit. Please email ops@mineralsledger.org.'; }
+          else { st.style.color = '#991B1B'; st.textContent = j.error || 'Could not submit. Please email info@mineralsledger.org.'; }
         } catch (err) {
-          st.style.color = '#991B1B'; st.textContent = 'Network error. Please email ops@mineralsledger.org.';
+          st.style.color = '#991B1B'; st.textContent = 'Network error. Please email info@mineralsledger.org.';
         }
       });
     })();
@@ -447,7 +515,26 @@ function renderOutletHomePage(latest) {
   const blocked = rows.filter((r) => r.fetch_outcome === "blocked_waf").length;
   const tsaCount = rows.filter((r) => r.tsa_verified).length;
   const commodities = [...new Set(rows.map((r) => r.commodity_group).filter(Boolean))].sort();
+  const jurisdictions = [...new Set(rows.map((r) => r.jurisdiction).filter(Boolean))].sort();
   const INITIAL_ROWS = 25;
+
+  const mapPoints = rows.map((r, idx) => {
+    const [lat, lng] = coordsForSource(r, idx);
+    return {
+      lat,
+      lng,
+      name: r.entity_name || "Entity",
+      scope: r.scope || "Disclosure",
+      commodity: r.commodity_group || "Critical Minerals",
+      jurisdiction: r.jurisdiction || "Global",
+      outcome: r.fetch_outcome || "verified",
+      tsa: Boolean(r.tsa_verified),
+      href: sourcePathFor(r),
+    };
+  });
+
+  const extraHead = `<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -470,7 +557,7 @@ function renderOutletHomePage(latest) {
     const extraCls = idx >= INITIAL_ROWS ? " class=\"extra-row\"" : "";
     const evUrl = `${API_BASE}/api/v1/evidence.json?site=${encodeURIComponent(cfg.siteCode)}&key=${encodeURIComponent(r.canonical_key)}`;
     const clauses = Array.isArray(r.clause_tags) ? r.clause_tags.slice(0, 4) : [];
-    return `<tr${extraCls} data-commodity="${escHtml(r.commodity_group || "")}" data-outcome="${escHtml(r.fetch_outcome || "")}">
+    return `<tr${extraCls} data-commodity="${escHtml(r.commodity_group || "")}" data-jurisdiction="${escHtml(r.jurisdiction || "")}" data-outcome="${escHtml(r.fetch_outcome || "")}">
       <td><a href="${escHtml(sourcePathFor(r))}" style="font-weight:600;">${escHtml(r.entity_name)}</a><div style="font-size:12px;color:var(--muted);">${escHtml(r.scope)} &middot; <span class="mono">${escHtml(r.canonical_key)}</span></div></td>
       <td>${escHtml(r.commodity_group || "—")}<div style="font-size:11.5px;color:var(--muted);">${escHtml(r.jurisdiction || "")}</div></td>
       <td>${clauses.map((c) => `<span class="tag">${escHtml(c)}</span>`).join("") || "—"}</td>
@@ -496,6 +583,14 @@ function renderOutletHomePage(latest) {
     </div>
   </section>
   <main class="wrap">
+    <div class="card" id="map">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:19px;">Global ${cfg.siteCode === "bmr" ? "Downstream Battery &amp; EV-OEM" : "Upstream Critical Minerals"} Footprint (${rows.length} Sources &middot; ${jurisdictions.length} Jurisdictions)</h2>
+        <div style="font-size:12.5px;color:var(--muted);"><span style="color:#10b981;">&#9679;</span> Verified HTTP 200 &nbsp; <span style="color:#f59e0b;">&#9679;</span> Transparent blocked_waf &nbsp; <span style="color:#ef4444;">&#9679;</span> HTTP / Network Error</div>
+      </div>
+      <div id="ml-map" role="region" aria-label="Interactive global traceability map"></div>
+    </div>
+
     <div class="card" id="ledger">
       <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
         <h2 style="margin:0;font-size:20px;">${cfg.siteCode === "bmr" ? "Downstream" : "Upstream"} Traceability Ledger (<span id="shownCount">${Math.min(INITIAL_ROWS, rows.length)}</span> of ${rows.length} shown)</h2>
@@ -504,6 +599,7 @@ function renderOutletHomePage(latest) {
       <div class="controls">
         <input id="q" type="search" placeholder="Filter by entity, scope, clause tag, or canonical_key..."/>
         <select id="c"><option value="">All Commodities (${commodities.length})</option>${commodities.map((x) => `<option value="${escHtml(x)}">${escHtml(x)}</option>`).join("")}</select>
+        <select id="j"><option value="">All Jurisdictions (${jurisdictions.length})</option>${jurisdictions.map((x) => `<option value="${escHtml(x)}">${escHtml(x)}</option>`).join("")}</select>
         <select id="o"><option value="">All Outcomes</option><option value="verified">verified</option><option value="blocked_waf">blocked_waf</option><option value="http_error">http_error</option><option value="network_error">network_error</option></select>
       </div>
       <div class="table-wrap">
@@ -535,18 +631,22 @@ python3 minerals_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?site
     ${legalDisclaimerHtml()}
   </main>
   <script>
+    window.__ML_POINTS__ = ${JSON.stringify(mapPoints).replaceAll("</", "<\\/")};
     (function(){
       var INITIAL = ${INITIAL_ROWS};
       var expanded = false;
-      var q = document.getElementById('q'), c = document.getElementById('c'), o = document.getElementById('o');
+      var q = document.getElementById('q'), c = document.getElementById('c'), j = document.getElementById('j'), o = document.getElementById('o');
       var btn = document.getElementById('toggleAllBtn'), cnt = document.getElementById('shownCount');
       var trs = Array.from(document.querySelectorAll('#ledgerTable tbody tr'));
+      function esc(s){
+        return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      }
       function apply(){
-        var qv = (q.value || '').toLowerCase(), cv = c.value, ov = o.value;
-        var filtering = Boolean(qv || cv || ov);
+        var qv = (q.value || '').toLowerCase(), cv = c.value, jv = j ? j.value : '', ov = o.value;
+        var filtering = Boolean(qv || cv || jv || ov);
         var shown = 0;
         trs.forEach(function(tr, idx){
-          var match = (!cv || tr.dataset.commodity === cv) && (!ov || tr.dataset.outcome === ov) && (!qv || tr.textContent.toLowerCase().includes(qv));
+          var match = (!cv || tr.dataset.commodity === cv) && (!jv || tr.dataset.jurisdiction === jv) && (!ov || tr.dataset.outcome === ov) && (!qv || tr.textContent.toLowerCase().includes(qv));
           var show = match && (filtering || expanded || idx < INITIAL);
           tr.style.display = show ? '' : 'none';
           if (show) shown++;
@@ -558,12 +658,34 @@ python3 minerals_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?site
         }
       }
       if (btn) btn.addEventListener('click', function(){ expanded = !expanded; apply(); });
-      q.addEventListener('input', apply); c.addEventListener('change', apply); o.addEventListener('change', apply);
+      q.addEventListener('input', apply); c.addEventListener('change', apply); if (j) j.addEventListener('change', apply); o.addEventListener('change', apply);
       apply();
+
+      if (window.L && document.getElementById('ml-map')) {
+        var map = L.map('ml-map', { scrollWheelZoom: false }).setView([25, 12], 2);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          maxZoom: 12
+        }).addTo(map);
+        (window.__ML_POINTS__ || []).forEach(function(p){
+          var color = '#ef4444';
+          if (p.outcome === 'verified') color = '#10b981';
+          else if (p.outcome === 'blocked_waf') color = '#f59e0b';
+          L.circleMarker([p.lat, p.lng], { radius: 6, color: '#fff', weight: 1.5, fillColor: color, fillOpacity: 0.88 })
+            .addTo(map)
+            .bindPopup(
+              '<strong>' + esc(p.name) + '</strong><br/>' +
+              esc(p.jurisdiction) + ' &middot; ' + esc(p.commodity) + '<br/>' +
+              esc(p.scope) + '<br/>' +
+              'Status: ' + esc(p.outcome) + ' &middot; ' + (p.tsa ? 'RFC 3161 verified' : 'Pending') + '<br/>' +
+              '<a href="' + esc(p.href) + '">Open Evidence Dossier &rarr;</a>'
+            );
+        });
+      }
     })();
   </script>`;
 
-  return renderShell({ title: cfg.title, description: cfg.desc, canonicalPath: "/", jsonLd, tickerHtml, bodyHtml });
+  return renderShell({ title: cfg.title, description: cfg.desc, canonicalPath: "/", jsonLd, extraHead, tickerHtml, bodyHtml });
 }
 
 function buildLlmsTxt(latest, full = false) {
