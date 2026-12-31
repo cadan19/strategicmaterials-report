@@ -788,7 +788,7 @@ function renderOutletHomePage(latest) {
           </tbody>
         </table>
       </div>
-      ${rows.length > INITIAL_ROWS ? `<div style="text-align:center;margin-top:16px;"><button id="toggleAllBtn" type="button" class="btn btn-outline">Toon alle ${rows.length} bronnen</button></div>` : ""}
+      ${rows.length > INITIAL_ROWS ? `<div style="text-align:center;margin-top:16px;"><button id="toggleAllBtn" type="button" class="btn btn-outline">Show all ${rows.length} sources</button></div>` : ""}
     </div>
 
     <div class="card">
@@ -827,7 +827,7 @@ python3 minerals_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?site
         if (cnt) cnt.textContent = String(shown);
         if (btn) {
           btn.style.display = filtering ? 'none' : 'inline-block';
-          btn.textContent = expanded ? 'Toon compact overzicht (25)' : 'Toon alle ${rows.length} bronnen';
+          btn.textContent = expanded ? 'Show top 25' : 'Show all ${rows.length} sources';
         }
       }
       if (btn) btn.addEventListener('click', function(){ expanded = !expanded; apply(); });
