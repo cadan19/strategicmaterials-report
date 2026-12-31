@@ -1,0 +1,42 @@
+name: Build & Deploy strategicmaterials-site to Cloudflare Pages
+
+on:
+  schedule:
+    - cron: '5 7 * * *' # Runs daily at 07:05 UTC after 06:55 UTC Minerals self-heal
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Pre-render static SEO pages (zero workers.dev / n8n.cloud URLs)
+        env:
+          SITE_MODE: smr
+          MINERALS_PUBLIC_API_BASE: https://strategicmaterials.report
+          MINERALS_BUILD_ORIGIN: https://minerals-proxy.ops-64b.workers.dev
+        run: node build.mjs
+
+      - name: Deploy dist/ to Cloudflare Pages (strategicmaterials-site)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@3 pages deploy dist --project-name=strategicmaterials-site --branch=main --commit-dirty=true
+
+      - name: Purge Cloudflare Edge Cache (strategicmaterials.report)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/814397775de81067025c970f251f484f/purge_cache" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}' || true

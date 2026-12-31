@@ -1,2 +1,5 @@
 # strategicmaterials-report
-Strategic Materials Report (strategicmaterials.report) - upstream critical minerals traceability ledger &amp; /v/&lt;entity>/&lt;doc>/ SEO pages.
+
+Strategic Materials Report (strategicmaterials.report) — upstream critical minerals traceability ledger & /v/<entity>/<doc>/ SEO pages.
+
+Automated daily build at `07:05 UTC` via GitHub Actions -> Cloudflare Pages `strategicmaterials-site`.
