@@ -726,10 +726,14 @@ python3 minerals_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?site
 
       if (window.L && document.getElementById('ml-map')) {
         var map = L.map('ml-map', { scrollWheelZoom: false }).setView([25, 12], 2);
-        var primaryTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-          subdomains: 'abcd',
-          maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        var primaryTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 16,
+          attribution: '&copy; <a href="https://www.esri.com/">Esri</a> &middot; &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        var refLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 16,
+          opacity: 0.72,
+          zIndex: 2
         }).addTo(map);
         var tileErrors = 0;
         var fallbackApplied = false;
@@ -738,6 +742,7 @@ python3 minerals_verify.py --url "${escHtml(API_BASE)}/api/v1/evidence.json?site
           if (!fallbackApplied && tileErrors >= 2) {
             fallbackApplied = true;
             map.removeLayer(primaryTiles);
+            map.removeLayer(refLabels);
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
               maxZoom: 19,
               className: 'ml-osm-dark',
@@ -896,7 +901,7 @@ async function main() {
       "/*",
       "  X-Content-Type-Options: nosniff",
       "  Referrer-Policy: strict-origin-when-cross-origin",
-      "  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://mineralsledger.org https://strategicmaterials.report https://batterymaterials.report; connect-src 'self' https://mineralsledger.org https://strategicmaterials.report https://batterymaterials.report; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://server.arcgisonline.com https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://mineralsledger.org https://strategicmaterials.report https://batterymaterials.report; connect-src 'self' https://mineralsledger.org https://strategicmaterials.report https://batterymaterials.report; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
       "",
     ].join("\n"),
     "utf8"
