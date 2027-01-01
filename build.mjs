@@ -508,6 +508,7 @@ function renderSourcePage(r) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Dataset",
+    license: "https://creativecommons.org/licenses/by/4.0/",
     name: `${r.entity_name} — ${r.scope} Traceability Attestation`,
     description: desc,
     url: `${cfg.domain}${pagePath}`,
@@ -699,6 +700,7 @@ function renderOutletHomePage(latest) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Dataset",
+    license: "https://creativecommons.org/licenses/by/4.0/",
     name: cfg.title,
     description: cfg.desc,
     url: `${cfg.domain}/`,
